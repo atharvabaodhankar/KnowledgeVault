@@ -10,6 +10,14 @@ function App() {
   // Chat Management State
   const [editingChatId, setEditingChatId] = useState(null);
   const [editTitle, setEditTitle] = useState('');
+  const [openMenuId, setOpenMenuId] = useState(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = () => setOpenMenuId(null);
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, []);
 
   // Modal State
   const [modalConfig, setModalConfig] = useState({
@@ -236,7 +244,7 @@ function App() {
             disabled={ingesting || scanning}
             style={{ marginBottom: '10px' }}
           >
-            {ingesting ? 'Syncing...' : (ingestSuccess ? 'Vault Synced ✓' : '📄 Sync Syllabus PDF')}
+            {ingesting ? 'Syncing...' : (ingestSuccess ? 'Vault Synced' : 'Sync Syllabus / Notes')}
           </button>
           
           <input 
@@ -252,7 +260,7 @@ function App() {
             disabled={ingesting || scanning}
             style={{ background: scanning ? 'transparent' : 'rgba(255,255,255,0.05)' }}
           >
-            {scanning ? 'Scanning...' : '📸 Scan Physical Page'}
+            {scanning ? 'Scanning...' : 'Upload Page Image'}
           </button>
         </div>
 
@@ -268,7 +276,7 @@ function App() {
               onClick={() => setActiveSessionId(session.id)}
             >
               <div className="history-item-content">
-                <span className="chat-icon">{session.pinned ? '📌' : '💬'}</span>
+                {/* chat icon removed */}
                 {editingChatId === session.id ? (
                   <input
                     type="text"
@@ -286,12 +294,19 @@ function App() {
               </div>
               
               <div className="chat-actions">
-                <button title="Share Chat" onClick={(e) => shareChat(e, session.id)}>📤</button>
-                <button title={session.pinned ? "Unpin Chat" : "Pin Chat"} onClick={(e) => togglePin(e, session.id)}>
-                  {session.pinned ? '📍' : '📌'}
+                <button className="menu-trigger" onClick={(e) => { e.stopPropagation(); setOpenMenuId(openMenuId === session.id ? null : session.id); }}>
+                  ⋮
                 </button>
-                <button title="Rename Chat" onClick={(e) => startRename(e, session.id, session.title)}>✏️</button>
-                <button title="Delete Chat" className="delete-btn" onClick={(e) => deleteChat(e, session.id)}>🗑️</button>
+                {openMenuId === session.id && (
+                  <div className="dropdown-menu">
+                    <button onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); shareChat(e, session.id); }}>Share</button>
+                    <button onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); togglePin(e, session.id); }}>
+                      {session.pinned ? 'Unpin' : 'Pin'}
+                    </button>
+                    <button onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); startRename(e, session.id, session.title); }}>Rename</button>
+                    <button className="delete-btn" onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); deleteChat(e, session.id); }}>Delete</button>
+                  </div>
+                )}
               </div>
             </div>
           ))}

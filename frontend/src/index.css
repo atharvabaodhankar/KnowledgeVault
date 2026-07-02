@@ -178,28 +178,60 @@ body {
 }
 
 .chat-actions {
-  display: none;
-  gap: 0.3rem;
-  margin-left: 0.5rem;
-}
-
-.history-item:hover .chat-actions {
+  position: relative;
   display: flex;
+  margin-left: auto;
 }
 
-.chat-actions button {
+.menu-trigger {
   background: transparent;
   border: none;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  font-weight: bold;
   cursor: pointer;
-  opacity: 0.6;
-  font-size: 1rem;
-  transition: all 0.2s;
-  padding: 0.1rem;
+  padding: 0 0.5rem;
+  transition: color 0.2s;
 }
 
-.chat-actions button:hover {
-  opacity: 1;
-  transform: scale(1.15);
+.menu-trigger:hover {
+  color: var(--text-main);
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 0.5rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-glass);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  min-width: 130px;
+  overflow: hidden;
+}
+
+.dropdown-menu button {
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  padding: 0.8rem 1rem;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background 0.2s, color 0.2s;
+}
+
+.dropdown-menu button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.dropdown-menu button.delete-btn:hover {
+  background: var(--neon-crimson-dim);
+  color: var(--neon-crimson);
 }
 
 .history-item.pinned {
@@ -211,7 +243,7 @@ body {
 .history-item.active {
   background: var(--neon-crimson-dim);
   border-color: rgba(255, 0, 60, 0.3);
-  color: var(--neon-crimson);
+  color: var(--text-main);
   box-shadow: 0 0 15px var(--neon-crimson-dim) inset;
 }
 
