@@ -1,11 +1,12 @@
 import os
 from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from PIL import Image
 import io
-import google.generativeai as genai
+from google import genai
 
 # Import our custom AI Engineering scripts
 from ingest import process_pdf
@@ -14,8 +15,8 @@ from query import ask_knowledge_vault
 
 load_dotenv()
 
-# Configure Gemini
-genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))
+# Configure Gemini Client
+gemini_client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 
 app = FastAPI(title="Knowledge Vault API")
 
@@ -61,12 +62,14 @@ async def scan_physical_page(file: UploadFile = File(...)):
         image = Image.open(io.BytesIO(contents))
         
         # Send image to Gemini Vision OCR
-        model = genai.GenerativeModel("gemini-1.5-flash")
         print("-> Sending image to Gemini Vision...")
-        response = model.generate_content([
-            "Extract all the educational text, paragraphs, and concepts from this textbook page exactly as written. Do not add any conversational text, just return the raw textbook text.",
-            image
-        ])
+        response = gemini_client.models.generate_content(
+            model='gemini-2.0-flash',
+            contents=[
+                "Extract all the educational text, paragraphs, and concepts from this textbook page exactly as written. Do not add any conversational text, just return the raw textbook text.",
+                image
+            ]
+        )
         
         extracted_text = response.text
         if not extracted_text:
@@ -79,6 +82,14 @@ async def scan_physical_page(file: UploadFile = File(...)):
         return {"message": "Physical page successfully digitized and added to your Vault!"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+# --- Serve React Frontend ---
+# Mount the static files from the React build folder (for Docker / Production)
+frontend_dist = os.path.join(os.path.dirname(__file__), "frontend", "dist")
+if os.path.exists(frontend_dist):
+    app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")
+else:
+    print("Warning: frontend/dist not found. Run 'npm run build' in the frontend directory to serve the UI.")
 
 if __name__ == "__main__":
     import uvicorn
