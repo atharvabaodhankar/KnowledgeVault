@@ -1,14 +1,42 @@
-:root {
+/* ============================================================
+   CSS Custom Properties – Dark theme (default)
+   ============================================================ */
+:root,
+[data-theme="dark"] {
   --bg-dark: #09090b;
   --bg-panel: #18181b;
   --neon-crimson: #ff003c;
   --neon-crimson-dim: rgba(255, 0, 60, 0.15);
   --text-main: #f4f4f5;
   --text-muted: #a1a1aa;
-  --border-glass: rgba(255, 255, 255, 0.05);
+  --border-glass: rgba(255, 255, 255, 0.07);
+  --input-bg: #09090b;
+  --kbd-bg: rgba(255, 255, 255, 0.08);
+  --shadow-panel: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+  --toast-bg: #27272a;
 }
 
-* {
+/* ============================================================
+   Light theme overrides
+   ============================================================ */
+[data-theme="light"] {
+  --bg-dark: #f4f4f5;
+  --bg-panel: #ffffff;
+  --neon-crimson: #e0002c;
+  --neon-crimson-dim: rgba(224, 0, 44, 0.10);
+  --text-main: #18181b;
+  --text-muted: #71717a;
+  --border-glass: rgba(0, 0, 0, 0.08);
+  --input-bg: #f4f4f5;
+  --kbd-bg: rgba(0, 0, 0, 0.07);
+  --shadow-panel: 0 8px 30px rgba(0, 0, 0, 0.10);
+  --toast-bg: #18181b;
+}
+
+/* ============================================================
+   Reset & Base
+   ============================================================ */
+*, *::before, *::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -23,6 +51,7 @@ body {
   justify-content: center;
   align-items: center;
   overflow: hidden;
+  transition: background-color 0.3s, color 0.3s;
 }
 
 #root {
@@ -35,7 +64,9 @@ body {
   margin: 0 auto;
 }
 
-/* Glassmorphism Panels */
+/* ============================================================
+   Glassmorphism Panels
+   ============================================================ */
 .glass-panel {
   background: var(--bg-panel);
   border: 1px solid var(--border-glass);
@@ -43,9 +74,10 @@ body {
   backdrop-filter: blur(20px);
   display: flex;
   flex-direction: column;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-panel);
   position: relative;
   overflow: hidden;
+  transition: background 0.3s, border-color 0.3s;
 }
 
 .glass-panel::before {
@@ -59,28 +91,32 @@ body {
   opacity: 0.5;
 }
 
-/* ChatGPT Style Layout */
+/* ============================================================
+   Layout
+   ============================================================ */
 .sidebar-panel {
-  flex: 0 0 300px; /* Fixed width sidebar */
+  flex: 0 0 300px;
   padding: 1.5rem;
 }
 
 .chat-panel {
-  flex: 1; /* Takes up remaining space */
+  flex: 1;
   padding: 2rem;
 }
 
-/* Vault Header in Sidebar */
+/* ============================================================
+   Sidebar – Vault Header
+   ============================================================ */
 .vault-header {
   text-align: center;
   padding-bottom: 1.5rem;
   margin-bottom: 1.5rem;
   border-bottom: 1px solid var(--border-glass);
+  position: relative;
 }
 
 .vault-icon {
   font-size: 2.5rem;
-  color: var(--neon-crimson);
   margin-bottom: 0.5rem;
   filter: drop-shadow(0 0 10px var(--neon-crimson));
 }
@@ -91,6 +127,27 @@ body {
   margin-bottom: 1rem;
 }
 
+/* Theme toggle button */
+.theme-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: transparent;
+  border: 1px solid var(--border-glass);
+  border-radius: 8px;
+  padding: 0.3rem 0.5rem;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.2s;
+}
+
+.theme-toggle:hover {
+  background: var(--neon-crimson-dim);
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
 .neon-button {
   background: transparent;
   color: var(--text-main);
@@ -99,38 +156,62 @@ body {
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
   width: 100%;
   box-shadow: 0 0 10px var(--neon-crimson-dim);
   text-transform: uppercase;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   letter-spacing: 1px;
 }
 
 .neon-button:hover:not(:disabled) {
   background: var(--neon-crimson);
   box-shadow: 0 0 20px var(--neon-crimson);
-  color: white;
+  color: #fff;
 }
 
 .neon-button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
   border-color: var(--border-glass);
   box-shadow: none;
 }
 
-/* Chat History List */
+.new-chat-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed var(--text-muted);
+  color: var(--text-main);
+  padding: 0.8rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.new-chat-btn:hover {
+  border-color: var(--text-main);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+/* ============================================================
+   Chat History Sidebar List
+   ============================================================ */
 .history-list {
   flex-grow: 1;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .history-item {
-  padding: 0.8rem 1rem;
+  padding: 0.75rem 1rem;
   border-radius: 8px;
   cursor: pointer;
   font-size: 0.9rem;
@@ -142,8 +223,20 @@ body {
 }
 
 .history-item:hover {
-  background: rgba(255,255,255,0.05);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--text-main);
+}
+
+.history-item.pinned {
+  border: 1px solid var(--neon-crimson-dim);
+  background: rgba(255, 0, 60, 0.05);
+}
+
+.history-item.active {
+  background: var(--neon-crimson-dim);
+  border-color: rgba(255, 0, 60, 0.3);
+  color: var(--text-main);
+  box-shadow: 0 0 15px var(--neon-crimson-dim) inset;
 }
 
 .history-item-content {
@@ -154,11 +247,6 @@ body {
   overflow: hidden;
 }
 
-.chat-icon {
-  flex-shrink: 0;
-  font-size: 1.1rem;
-}
-
 .chat-title {
   white-space: nowrap;
   overflow: hidden;
@@ -166,7 +254,7 @@ body {
 }
 
 .rename-input {
-  background: rgba(0,0,0,0.5);
+  background: rgba(0, 0, 0, 0.4);
   color: var(--text-main);
   border: 1px solid var(--neon-crimson);
   border-radius: 4px;
@@ -177,6 +265,7 @@ body {
   font-size: inherit;
 }
 
+/* Three-dot menu */
 .chat-actions {
   position: relative;
   display: flex;
@@ -190,8 +279,9 @@ body {
   font-size: 1.2rem;
   font-weight: bold;
   cursor: pointer;
-  padding: 0 0.5rem;
+  padding: 0 0.4rem;
   transition: color 0.2s;
+  line-height: 1;
 }
 
 .menu-trigger:hover {
@@ -202,11 +292,11 @@ body {
   position: absolute;
   top: 100%;
   right: 0;
-  margin-top: 0.5rem;
+  margin-top: 0.4rem;
   background: var(--bg-panel);
   border: 1px solid var(--border-glass);
   border-radius: 8px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
   display: flex;
   flex-direction: column;
   z-index: 1000;
@@ -218,15 +308,15 @@ body {
   background: transparent;
   border: none;
   color: var(--text-main);
-  padding: 0.8rem 1rem;
+  padding: 0.75rem 1rem;
   text-align: left;
   cursor: pointer;
   font-size: 0.85rem;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.15s, color 0.15s;
 }
 
 .dropdown-menu button:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .dropdown-menu button.delete-btn:hover {
@@ -234,98 +324,91 @@ body {
   color: var(--neon-crimson);
 }
 
-.history-item.pinned {
-  border: 1px solid var(--neon-crimson-dim);
-  background: rgba(255, 0, 60, 0.05);
-}
-
-
-.history-item.active {
-  background: var(--neon-crimson-dim);
-  border-color: rgba(255, 0, 60, 0.3);
-  color: var(--text-main);
-  box-shadow: 0 0 15px var(--neon-crimson-dim) inset;
-}
-
-/* New Chat Button */
-.new-chat-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px dashed var(--text-muted);
-  color: var(--text-main);
-  padding: 0.8rem;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s;
-  margin-bottom: 1rem;
-  font-weight: 600;
-}
-
-.new-chat-btn:hover {
-  border-color: var(--text-main);
-  background: rgba(255, 255, 255, 0.1);
-}
-
-/* Right Side: Chat Interface */
+/* ============================================================
+   Chat Panel – Messages
+   ============================================================ */
 .chat-history-view {
   flex-grow: 1;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  padding-right: 1rem;
+  gap: 1.25rem;
+  padding-right: 0.75rem;
   margin-bottom: 1.5rem;
-}
-
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--border-glass);
-  border-radius: 10px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--neon-crimson);
 }
 
 .message {
   max-width: 85%;
-  padding: 1.2rem;
-  border-radius: 12px;
-  line-height: 1.6;
-  animation: fadeIn 0.3s ease forwards;
+  padding: 1.1rem 1.3rem;
+  border-radius: 14px;
+  line-height: 1.7;
+  animation: fadeIn 0.25s ease forwards;
+  font-size: 0.95rem;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Markdown inside AI messages */
+.msg-ai p { margin-bottom: 0.6rem; }
+.msg-ai p:last-child { margin-bottom: 0; }
+.msg-ai ul, .msg-ai ol { padding-left: 1.4rem; margin-bottom: 0.6rem; }
+.msg-ai li { margin-bottom: 0.25rem; }
+.msg-ai strong { color: var(--text-main); }
+.msg-ai code {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.88em;
+  font-family: 'Fira Code', 'Cascadia Code', monospace;
+}
+.msg-ai pre {
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 8px;
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+.msg-ai pre code {
+  background: none;
+  padding: 0;
 }
 
 .msg-user {
   align-self: flex-end;
   background: var(--border-glass);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-bottom-right-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-bottom-right-radius: 4px;
 }
 
 .msg-ai {
   align-self: flex-start;
   background: var(--neon-crimson-dim);
-  border: 1px solid rgba(255, 0, 60, 0.3);
-  border-bottom-left-radius: 2px;
-  box-shadow: 0 0 20px var(--neon-crimson-dim);
+  border: 1px solid rgba(255, 0, 60, 0.25);
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 0 18px var(--neon-crimson-dim);
 }
 
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   Chat Input
+   ============================================================ */
 .chat-input-container {
   display: flex;
   gap: 1rem;
-  background: var(--bg-dark);
+  background: var(--input-bg);
   padding: 0.5rem;
   border-radius: 12px;
   border: 1px solid var(--border-glass);
+  align-items: center;
+}
+
+.input-wrapper {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .chat-input {
@@ -333,104 +416,70 @@ body {
   background: transparent;
   border: none;
   color: var(--text-main);
-  padding: 0.8rem 1rem;
+  padding: 0.8rem 4rem 0.8rem 1rem; /* right padding for char count */
   font-size: 1rem;
   outline: none;
+  width: 100%;
 }
 
 .chat-input::placeholder {
   color: var(--text-muted);
 }
 
+.char-count {
+  position: absolute;
+  right: 0.7rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.char-count-warn {
+  color: var(--neon-crimson);
+}
+
 .send-button {
   background: var(--neon-crimson);
-  color: white;
+  color: #fff;
   border: none;
   border-radius: 8px;
   padding: 0 1.5rem;
-  font-weight: bold;
+  height: 2.6rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: box-shadow 0.2s, opacity 0.2s;
+  flex-shrink: 0;
 }
 
 .send-button:hover:not(:disabled) {
-  box-shadow: 0 0 15px var(--neon-crimson);
+  box-shadow: 0 0 18px var(--neon-crimson);
 }
+
 .send-button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
-/* Loader Animation */
-.loader {
-  border: 3px solid var(--border-glass);
-  border-top: 3px solid var(--neon-crimson);
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  animation: spin 1s linear infinite;
-  margin: 0 auto;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-/* Custom Modal */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(5px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-  animation: fadeIn 0.2s ease forwards;
-}
-
-.modal-content {
-  width: 90%;
-  max-width: 400px;
-  padding: 2rem;
-  text-align: center;
-  gap: 1rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 20px var(--neon-crimson-dim);
-  animation: slideUp 0.3s ease forwards;
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.modal-title {
-  color: var(--text-main);
-  font-size: 1.2rem;
-  margin-bottom: 0.5rem;
-}
-
-.modal-message {
+/* ============================================================
+   Keyboard shortcut hint
+   ============================================================ */
+kbd {
+  display: inline-block;
+  background: var(--kbd-bg);
+  border: 1px solid var(--border-glass);
+  border-radius: 4px;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.75rem;
+  font-family: inherit;
   color: var(--text-muted);
-  line-height: 1.5;
-  margin-bottom: 1.5rem;
 }
 
-.modal-buttons {
-  display: flex;
-  gap: 1rem;
-  justify-content: center;
-}
-
-.modal-buttons button {
-  min-width: 100px;
-}
-
-/* Empty State UI */
+/* ============================================================
+   Empty State
+   ============================================================ */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -439,22 +488,158 @@ body {
   height: 100%;
   color: var(--text-muted);
   text-align: center;
-  gap: 1rem;
+  gap: 0.75rem;
   animation: fadeIn 0.5s ease;
-  margin-top: 15vh;
+  margin-top: 12vh;
 }
 
 .empty-state-icon {
   font-size: 4rem;
-  color: var(--neon-crimson);
   filter: drop-shadow(0 0 20px var(--neon-crimson-dim));
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
   opacity: 0.8;
 }
 
 .empty-state h2 {
   color: var(--text-main);
   font-weight: 600;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
 }
 
+.empty-state-hint {
+  font-size: 0.83rem;
+  opacity: 0.7;
+  margin-top: 0.5rem;
+}
+
+/* ============================================================
+   Loader Spinner
+   ============================================================ */
+.loader {
+  border: 3px solid var(--border-glass);
+  border-top: 3px solid var(--neon-crimson);
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  animation: spin 0.85s linear infinite;
+  margin: 0 auto;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================================
+   Confirm Modal
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  animation: fadeIn 0.2s ease forwards;
+}
+
+.modal-content {
+  width: 90%;
+  max-width: 380px;
+  padding: 2rem;
+  text-align: center;
+  gap: 1rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7), 0 0 20px var(--neon-crimson-dim);
+  animation: slideUp 0.25s ease forwards;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.modal-title {
+  color: var(--text-main);
+  font-size: 1.15rem;
+  margin-bottom: 0.5rem;
+}
+
+.modal-message {
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.modal-buttons button {
+  min-width: 90px;
+}
+
+/* ============================================================
+   Toast Notifications
+   ============================================================ */
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  z-index: 3000;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--toast-bg);
+  border-radius: 10px;
+  padding: 0.85rem 1.1rem;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  animation: slideIn 0.3s ease forwards;
+  pointer-events: all;
+  max-width: 360px;
+  border-left: 3px solid var(--text-muted);
+}
+
+.toast-success { border-left-color: #22c55e; }
+.toast-error   { border-left-color: var(--neon-crimson); }
+.toast-info    { border-left-color: #3b82f6; }
+
+.toast-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  margin-left: auto;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.toast-close:hover {
+  color: var(--text-main);
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ============================================================
+   Scrollbar
+   ============================================================ */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-glass); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--neon-crimson); }
